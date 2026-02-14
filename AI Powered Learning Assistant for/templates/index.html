@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ML Learning Assistant</title>
+    
+    <!-- Modern Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Markdown Parser -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <style>
+        :root {
+            /* Brand Palette matching the reference image */
+            --primary-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); /* Indigo to Violet */
+            --primary: #6366f1;
+            --secondary: #ec4899; /* Pink/Rose */
+            --accent: #0ea5e9;    /* Sky Blue */
+            --success: #10b981;   /* Emerald */
+            
+            --bg-body: #F3F4F6;
+            --bg-card: #FFFFFF;
+            
+            --text-main: #1F2937;
+            --text-muted: #6B7280;
+            --text-light: #F9FAFB;
+            
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: var(--bg-body); 
+            color: var(--text-main); 
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Top Navigation --- */
+        .navbar {
+            background: #ffffff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 0.75rem 0;
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--primary);
+            cursor: pointer;
+        }
+        .brand i { font-size: 1.5rem; }
+        
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+        }
+        
+        .nav-item {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            color: var(--primary);
+            background: #eff6ff;
+        }
+
+        /* --- Main Content --- */
+        main {
+            flex: 1;
+            padding: 2rem 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* --- View Sections --- */
+        .view-section { display: none; animation: fadeIn 0.4s ease-out; }
+        .view-section.active { display: block; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Hero Section (Dashboard) --- */
+        .hero-header {
+            background: var(--primary-gradient);
+            color: white;
+            border-radius: 24px;
+            padding: 4rem 2rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.25);
+        }
+        
+        .hero-header::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -10%;
+            width: 500px; height: 500px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            filter: blur(60px);
+        }
+        
+        .hero-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto 2rem auto;
+            line-height: 1.6;
+            position: relative;
+        }
+        
+        .hero-badges {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            position: relative;
+        }
+        
+        .badge {
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* --- Cards Grid --- */
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--text-main);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+        
+        .feature-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            text-align: center;
+            box-shadow: var(--shadow-card);
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            border-color: rgba(99, 102, 241, 0.2);
+        }
+        
+        .card-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .feature-card h3 { font-size: 1.25rem; margin-bottom: 0.75rem; color: var(--text-main); }
+        .feature-card p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; margin-bottom: 1.5rem; }
+        
+        .feature-list {
+            list-style: none;
+            text-align: left;
+            width: 100%;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        .feature-list li { margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px; }
+        .feature-list li i { color: var(--success); font-size: 0.8rem; }
+        
+        .btn-action {
+            margin-top: auto;
+            background: var(--primary);
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s;
+            width: 100%;
+            display: inline-block;
+            cursor: pointer;
+            border: none;
+        }
+        .btn-action:hover { background: #4f46e5; }
+        
+        /* Card Variants */
+        .card-text .card-icon { background: #EEF2FF; color: var(--primary); }
+        .card-text .btn-action { background: var(--primary); }
+        
+        .card-code .card-icon { background: #FDF2F8; color: var(--secondary); }
+        .card-code .btn-action { background: var(--secondary); }
+        .card-code .btn-action:hover { background: #db2777; }
+        
+        .card-audio .card-icon { background: #E0F2FE; color: var(--accent); }
+        .card-audio .btn-action { background: var(--accent); }
+        .card-audio .btn-action:hover { background: #0284c7; }
+
+        .card-visual .card-icon { background: #ECFDF5; color: var(--success); }
+        .card-visual .btn-action { background: var(--success); }
+        .card-visual .btn-action:hover { background: #059669; }
+
+        /* --- Info Section --- */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+        .info-item {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--radius-md);
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .info-icon { font-size: 2rem; margin-bottom: 1rem; color: var(--primary); }
+        
+        /* --- Footer CTA --- */
+        .footer-cta {
+            background: var(--primary-gradient);
+            border-radius: 20px;
+            padding: 3rem;
+            text-align: center;
+            color: white;
+            margin-bottom: 2rem;
+        }
+        .btn-white {
+            background: white;
+            color: var(--primary);
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            margin-top: 1.5rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.2s;
+        }
+        .btn-white:hover { transform: translateY(-2px); }
+
+        /* --- Functional Views (Text, Code, etc.) --- */
+        .tool-header { margin-bottom: 2rem; }
+        .tool-header h1 { font-size: 1.8rem; font-weight: 700; color: var(--text-main); }
+        .tool-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow-card);
+        }
+        
+        .form-group { margin-bottom: 1.5rem; }
+        .form-label { display: block; font-weight: 600; margin-bottom: 0.5rem; }
+        .form-control {
+            width: 100%; padding: 0.85rem; border: 1px solid #E5E7EB; border-radius: 8px; font-size: 1rem;
+            font-family: inherit; transition: border-color 0.2s;
+        }
+        .form-control:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1); }
+        
+        .btn-primary { 
+            background: var(--primary); color: white; padding: 0.85rem 1.5rem; border: none; 
+            border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px;
+        }
+        .btn-primary:hover { background: #4f46e5; }
+
+        .result-box {
+            margin-top: 2rem;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 1.5rem;
+            min-height: 100px;
+        }
+
+        .loader {
+            display: flex; align-items: center; gap: 10px; color: var(--primary); font-weight: 600; margin: 1.5rem 0;
+        }
+        
+        /* Markdown Styles */
+        .markdown-body { line-height: 1.7; color: #374151; }
+        .markdown-body h1, .markdown-body h2 { color: #111827; margin-top: 1.5em; margin-bottom: 0.5em; }
+        .markdown-body code { background: #E2E8F0; padding: 2px 5px; border-radius: 4px; color: #c026d3; }
+        
+        pre { background: #1e293b; padding: 1rem; border-radius: 8px; overflow-x: auto; color: #f8fafc; }
+
+        /* Toast */
+        #toast {
+            visibility: hidden; min-width: 250px; background-color: #333; color: #fff; text-align: center;
+            border-radius: 8px; padding: 16px; position: fixed; z-index: 1000; left: 50%; bottom: 30px;
+            transform: translateX(-50%); opacity: 0; transition: opacity 0.3s;
+        }
+        #toast.show { visibility: visible; opacity: 1; }
+        #toast.error { background-color: #ef4444; }
+        #toast.success { background-color: #10b981; }
+
+        @media (max-width: 768px) {
+            .info-grid { grid-template-columns: 1fr; }
+            .hero-title { font-size: 2rem; }
+            .nav-links { display: none; } /* Simplified mobile handling */
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="brand" onclick="switchTab('dashboard')">
+                <i class="fas fa-brain"></i>
+                <span>ML Learning Assistant</span>
+            </div>
+            <ul class="nav-links">
+                <li class="nav-item active" onclick="switchTab('dashboard')"><i class="fas fa-home"></i> Home</li>
+                <li class="nav-item" onclick="switchTab('text')"><i class="fas fa-book"></i> Text</li>
+                <li class="nav-item" onclick="switchTab('code')"><i class="fas fa-code"></i> Code</li>
+                <li class="nav-item" onclick="switchTab('audio')"><i class="fas fa-headphones"></i> Audio</li>
+                <li class="nav-item" onclick="switchTab('image')"><i class="fas fa-image"></i> Images</li>
+                <li class="nav-item" onclick="switchTab('settings')"><i class="fas fa-cog"></i> Settings</li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        
+        <!-- Dashboard (Home) View -->
+        <div id="dashboard" class="view-section active">
+            <!-- Hero Banner -->
+            <div class="hero-header">
+                <div class="hero-icon" style="font-size: 3rem; margin-bottom: 1rem;"><i class="fas fa-brain"></i></div>
+                <h1 class="hero-title">ML Learning Assistant</h1>
+                <p class="hero-subtitle">Master Machine Learning with AI-powered explanations, code examples, audio lessons, and visual diagrams!</p>
+                <div class="hero-badges">
+                    <span class="badge"><i class="fas fa-bolt"></i> Powered by Google Gemini</span>
+                    <span class="badge"><i class="fas fa-paint-brush"></i> Stable Diffusion 3</span>
+                    <span class="badge"><i class="fas fa-rocket"></i> Interactive Learning</span>
+                </div>
+            </div>
+
+            <h2 class="section-title" style="text-align:center;">Choose Your Learning Mode</h2>
+
+            <!-- Cards Grid -->
+            <div class="cards-grid">
+                <!-- Text Card -->
+                <div class="feature-card card-text">
+                    <div class="card-icon"><i class="fas fa-book"></i></div>
+                    <h3>Text Explanations</h3>
+                    <p>Get comprehensive text-based explanations of any ML topic with clear examples.</p>
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check"></i> Clear explanations</li>
+                        <li><i class="fas fa-check"></i> Real-world examples</li>
+                    </ul>
+                    <button class="btn-action" onclick="switchTab('text')"><i class="fas fa-arrow-right"></i> Start Learning</button>
+                </div>
+
+                <!-- Code Card -->
+                <div class="feature-card card-code">
+                    <div class="card-icon"><i class="fas fa-code"></i></div>
+                    <h3>Code Examples</h3>
+                    <p>Generate working Python code with detailed explanations. Run in Google Colab.</p>
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check"></i> Working Python code</li>
+                        <li><i class="fas fa-check"></i> Detailed comments</li>
+                    </ul>
+                    <button class="btn-action" onclick="switchTab('code')"><i class="fas fa-terminal"></i> Generate Code</button>
+                </div>
+
+                <!-- Audio Card -->
+                <div class="feature-card card-audio">
+                    <div class="card-icon"><i class="fas fa-headphones"></i></div>
+                    <h3>Audio Lessons</h3>
+                    <p>Listen to audio explanations perfect for learning on the go.</p>
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check"></i> Natural speech</li>
+                        <li><i class="fas fa-check"></i> Downloadable MP3</li>
+                    </ul>
+                    <button class="btn-action" onclick="switchTab('audio')"><i class="fas fa-play"></i> Listen Now</button>
+                </div>
+
+                 <!-- Visual Card -->
+                 <div class="feature-card card-visual">
+                    <div class="card-icon"><i class="fas fa-image"></i></div>
+                    <h3>Visual Diagrams</h3>
+                    <p>Generate AI-powered visual explanations and diagrams to understand complex ML concepts.</p>
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check"></i> AI-generated diagrams</li>
+                        <li><i class="fas fa-check"></i> Technical illustrations</li>
+                    </ul>
+                    <button class="btn-action" onclick="switchTab('image')"><i class="fas fa-eye"></i> Visualize Now</button>
+                </div>
+            </div>
+
+            <!-- Info Section -->
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-icon"><i class="fas fa-graduation-cap"></i></div>
+                    <h3>Learn at Your Pace</h3>
+                    <p style="color:var(--text-muted); font-size:0.9rem;">Choose between brief, detailed, or comprehensive explanations.</p>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon"><i class="fas fa-lock"></i></div>
+                    <h3>Secure & Private</h3>
+                    <p style="color:var(--text-muted); font-size:0.9rem;">Your API keys are stored locally. Processing happens securely.</p>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon"><i class="fas fa-globe"></i></div>
+                    <h3>Open Source</h3>
+                    <p style="color:var(--text-muted); font-size:0.9rem;">Built with open-source technologies for the community.</p>
+                </div>
+            </div>
+
+            <!-- Footer CTA -->
+            <div class="footer-cta">
+                <h2 style="font-size:1.8rem; margin-bottom:10px;">Ready to Start Learning?</h2>
+                <p style="opacity:0.9;">Configure your API keys and begin your ML learning journey today!</p>
+                <button class="btn-white" onclick="switchTab('settings')"><i class="fas fa-cog"></i> Configure Settings</button>
+            </div>
+        </div>
+
+        <!-- Text View -->
+        <div id="text" class="view-section">
+            <div class="tool-header">
+                <button onclick="switchTab('dashboard')" style="background:none; border:none; cursor:pointer; color:var(--text-muted); margin-bottom:10px;"><i class="fas fa-arrow-left"></i> Back to Dashboard</button>
+                <h1>Concept Explainer</h1>
+            </div>
+            <div class="tool-card">
+                <div class="form-group">
+                    <label class="form-label">Topic</label>
+                    <input type="text" id="textTopic" class="form-control" placeholder="e.g. Neural Networks">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Depth</label>
+                    <select id="textDepth" class="form-control">
+                        <option>Brief Overview</option>
+                        <option selected>Detailed Explanation</option>
+                        <option>Academic Deep Dive</option>
+                    </select>
+                </div>
+                <button class="btn-primary" onclick="generateText()"><i class="fas fa-magic"></i> Generate Explanation</button>
+                
+                <div id="textLoader" class="loader" style="display:none;"><i class="fas fa-spinner fa-spin"></i> Analyzing...</div>
+                <div id="textResult" class="result-box markdown-body" style="display:none;"></div>
+            </div>
+        </div>
+
+        <!-- Code View -->
+        <div id="code" class="view-section">
+            <div class="tool-header">
+                <button onclick="switchTab('dashboard')" style="background:none; border:none; cursor:pointer; color:var(--text-muted); margin-bottom:10px;"><i class="fas fa-arrow-left"></i> Back to Dashboard</button>
+                <h1>Code Generator</h1>
+            </div>
+            <div class="tool-card">
+                <div class="form-group">
+                    <label class="form-label">Algorithm / Task</label>
+                    <input type="text" id="codeTopic" class="form-control" placeholder="e.g. Decision Tree Classifier">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Complexity</label>
+                    <select id="codeComplexity" class="form-control">
+                        <option>Beginner (Heavily Commented)</option>
+                        <option selected>Intermediate</option>
+                        <option>Advanced</option>
+                    </select>
+                </div>
+                <button class="btn-primary" onclick="generateCode()" style="background:var(--secondary);"><i class="fas fa-code"></i> Generate Code</button>
+                
+                <div id="codeLoader" class="loader" style="display:none; color:var(--secondary);"><i class="fas fa-spinner fa-spin"></i> Coding...</div>
+                <div id="codeResultArea" style="display:none; margin-top:2rem;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                        <span id="depsBadge" style="color:var(--text-muted);"></span>
+                        <a id="downloadCodeBtn" href="#" style="color:var(--secondary); text-decoration:none; font-weight:600;"><i class="fas fa-download"></i> Download .py</a>
+                    </div>
+                    <pre><code id="codeContent"></code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Audio View -->
+        <div id="audio" class="view-section">
+            <div class="tool-header">
+                <button onclick="switchTab('dashboard')" style="background:none; border:none; cursor:pointer; color:var(--text-muted); margin-bottom:10px;"><i class="fas fa-arrow-left"></i> Back to Dashboard</button>
+                <h1>Audio Lessons</h1>
+            </div>
+            <div class="tool-card">
+                <div class="form-group">
+                    <label class="form-label">Topic</label>
+                    <input type="text" id="audioTopic" class="form-control" placeholder="e.g. History of AI">
+                </div>
+                <button class="btn-primary" onclick="generateAudio()" style="background:var(--accent);"><i class="fas fa-microphone"></i> Synthesize Lesson</button>
+                
+                <div id="audioLoader" class="loader" style="display:none; color:var(--accent);"><i class="fas fa-spinner fa-spin"></i> Recording...</div>
+                <div id="audioResultArea" class="result-box" style="display:none; text-align:center;">
+                    <audio id="audioPlayer" controls style="width:100%; margin-bottom:1.5rem;"></audio>
+                    <div style="text-align:left;">
+                        <h4>Transcript:</h4>
+                        <p id="audioScript" style="color:var(--text-muted); font-size:0.9rem; line-height:1.6;"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Image View -->
+        <div id="image" class="view-section">
+            <div class="tool-header">
+                <button onclick="switchTab('dashboard')" style="background:none; border:none; cursor:pointer; color:var(--text-muted); margin-bottom:10px;"><i class="fas fa-arrow-left"></i> Back to Dashboard</button>
+                <h1>Visual Diagrams</h1>
+            </div>
+            <div class="tool-card">
+                <div class="form-group">
+                    <label class="form-label">Concept</label>
+                    <input type="text" id="imageTopic" class="form-control" placeholder="e.g. Gradient Descent">
+                </div>
+                <button class="btn-primary" onclick="generateImage()" style="background:var(--success);"><i class="fas fa-image"></i> Generate Diagram</button>
+                
+                <div id="imageLoader" class="loader" style="display:none; color:var(--success);"><i class="fas fa-spinner fa-spin"></i> Rendering...</div>
+                <div id="imageResultArea" class="result-box" style="display:none; text-align:center;">
+                    <img id="generatedImg" src="" style="max-width:100%; border-radius:12px; box-shadow:0 4px 6px rgba(0,0,0,0.1);">
+                    <p id="imgPrompt" style="margin-top:1rem; color:var(--text-muted); font-style:italic; font-size:0.9rem;"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings View -->
+        <div id="settings" class="view-section">
+            <div class="tool-header">
+                <button onclick="switchTab('dashboard')" style="background:none; border:none; cursor:pointer; color:var(--text-muted); margin-bottom:10px;"><i class="fas fa-arrow-left"></i> Back to Dashboard</button>
+                <h1>Settings</h1>
+            </div>
+            <div class="tool-card" style="max-width:600px; margin:0 auto;">
+                <div class="form-group">
+                    <label class="form-label">Google Gemini API Key</label>
+                    <input type="password" id="apiKeyInput" class="form-control" placeholder="Paste key starting with AIza...">
+                    <p style="font-size:0.85rem; color:var(--text-muted); margin-top:8px;">
+                        Optional if configured on server.
+                    </p>
+                </div>
+                <button class="btn-primary" onclick="saveSettings()"><i class="fas fa-save"></i> Save Key</button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Toast -->
+    <div id="toast"><i class="fas fa-check"></i> <span id="toastMsg">Success</span></div>
+
+    <script>
+        // --- Navigation ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            // Very simple active state mapping
+            const items = document.querySelectorAll('.nav-item');
+            if(tabId==='dashboard') items[0].classList.add('active');
+            if(tabId==='text') items[1].classList.add('active');
+            if(tabId==='code') items[2].classList.add('active');
+            if(tabId==='audio') items[3].classList.add('active');
+            if(tabId==='image') items[4].classList.add('active');
+            if(tabId==='settings') items[5].classList.add('active');
+            
+            window.scrollTo(0, 0);
+        }
+
+        function showToast(msg, type='success') {
+            const t = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            t.className = type === 'error' ? 'error show' : 'success show';
+            setTimeout(() => t.className = '', 3000);
+        }
+
+        // --- API Helpers ---
+        function getApiKey() { return localStorage.getItem('gemini_api_key'); }
+
+        function saveSettings() {
+            const val = document.getElementById('apiKeyInput').value.trim();
+            if(val) {
+                localStorage.setItem('gemini_api_key', val);
+                showToast("Key saved locally!");
+            } else {
+                localStorage.removeItem('gemini_api_key');
+                showToast("Key removed.");
+            }
+        }
+
+        window.onload = function() {
+            const k = getApiKey();
+            if(k) document.getElementById('apiKeyInput').value = k;
+        }
+
+        async function apiCall(endpoint, data, loaderId) {
+            document.getElementById(loaderId).style.display = 'flex';
+            const k = getApiKey();
+            if(k) data.api_key = k;
+
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'POST', headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                const json = await res.json();
+                if(!res.ok) throw new Error(json.error || 'Error');
+                return json;
+            } catch(e) {
+                showToast(e.message, 'error');
+                return null;
+            } finally {
+                document.getElementById(loaderId).style.display = 'none';
+            }
+        }
+
+        // --- Features ---
+        async function generateText() {
+            const topic = document.getElementById('textTopic').value;
+            if(!topic) return showToast('Enter topic', 'error');
+            const data = await apiCall('/api/generate-text', {topic, length: document.getElementById('textDepth').value}, 'textLoader');
+            if(data?.success) {
+                const r = document.getElementById('textResult');
+                r.innerHTML = marked.parse(data.content);
+                r.style.display = 'block';
+            }
+        }
+
+        async function generateCode() {
+            const topic = document.getElementById('codeTopic').value;
+            if(!topic) return showToast('Enter task', 'error');
+            const data = await apiCall('/api/generate-code', {topic, length: document.getElementById('codeComplexity').value}, 'codeLoader');
+            if(data?.success) {
+                document.getElementById('codeResultArea').style.display = 'block';
+                document.getElementById('codeContent').innerText = data.code;
+                document.getElementById('depsBadge').innerText = "Deps: " + data.dependencies.join(', ');
+                document.getElementById('downloadCodeBtn').href = `/download/code/${data.filename}`;
+            }
+        }
+
+        async function generateAudio() {
+            const topic = document.getElementById('audioTopic').value;
+            if(!topic) return showToast('Enter topic', 'error');
+            const data = await apiCall('/api/generate-audio', {topic}, 'audioLoader');
+            if(data?.success) {
+                document.getElementById('audioResultArea').style.display = 'block';
+                const p = document.getElementById('audioPlayer');
+                p.src = `/download/audio/${data.filename}`;
+                p.play();
+                document.getElementById('audioScript').innerText = data.script;
+            }
+        }
+
+        async function generateImage() {
+            const topic = document.getElementById('imageTopic').value;
+            if(!topic) return showToast('Enter concept', 'error');
+            const data = await apiCall('/api/generate-image', {topic}, 'imageLoader');
+            if(data?.success) {
+                document.getElementById('imageResultArea').style.display = 'block';
+                document.getElementById('generatedImg').src = data.image_data;
+                document.getElementById('imgPrompt').innerText = data.prompt;
+            }
+        }
+    </script>
+</body>
+</html>
